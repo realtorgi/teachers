@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>재무경영팀 - 학원선생님들 현황</title>
+  <!-- Tailwind CSS 로드 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter 및 Pretendard 폰트 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+      background-color: #0b1120;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col items-center p-3 sm:p-6">
+
+  <!-- 상단 포털 네비게이션 바 -->
+  <div class="w-full max-w-5xl mb-4 flex items-center justify-between gap-2">
+    <a href="index.html"
+      class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white bg-slate-800/90 hover:bg-slate-700 border border-slate-700 px-3.5 py-2 rounded-xl transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+      <span>전체 포털로</span>
+    </a>
+    <div class="flex items-center gap-2 text-xs text-slate-400">
+      <span class="hidden sm:inline">재무경영팀</span>
+      <span class="hidden sm:inline text-slate-600">/</span>
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#9e545b]/20 border border-[#9e545b]/40 text-rose-300 font-semibold">
+        <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+        학원선생님들 현황
+      </span>
+    </div>
+  </div>
+
+  <!-- 메인 카드 컨테이너 -->
+  <div class="w-full max-w-5xl bg-slate-800/95 border border-slate-700 rounded-2xl overflow-hidden shadow-2xl">
+
+    <!-- 상단 헤더 (재무경영팀 테마) -->
+    <div class="bg-slate-900 px-6 py-6 text-center border-b border-slate-700">
+      <p class="text-[11px] font-semibold tracking-[0.2em] uppercase text-rose-300/90 mb-1">Our Distinguished Faculty</p>
+      <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">학원선생님들 현황</h1>
+      <p class="text-xs sm:text-sm text-slate-400 mt-1.5 max-w-xl mx-auto">
+        국내 최상위 명문대 출신 전문 강사진과 검증된 원어민 강사진이 학생 한 명 한 명의 성장을 책임집니다.
+      </p>
+    </div>
+
+    <!-- 매니저 배너 (재무경영팀 버건디/로즈 컬러) -->
+    <div class="bg-[#9e545b] px-6 py-4 flex flex-wrap items-center justify-between gap-3.5 shadow-inner">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-full bg-white/20 border-2 border-white/80 overflow-hidden flex items-center justify-center shrink-0">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&h=200&q=80"
+               alt="현우 매니저"
+               class="w-full h-full object-cover"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg class="w-7 h-7 text-white hidden" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+          </svg>
+        </div>
+        <div class="text-left">
+          <p class="font-bold text-white text-base leading-tight">현우 매니저</p>
+          <p class="text-xs text-rose-100/90 mt-0.5">재무경영팀 · 전문 강사진 5인 프로필 및 현황</p>
+        </div>
+      </div>
+
+      <!-- 요약 배지 -->
+      <div class="flex items-center gap-2 text-xs font-semibold">
+        <span class="bg-slate-900/50 border border-white/20 text-white px-3 py-1.5 rounded-xl">총 5명</span>
+        <span class="bg-slate-900/50 border border-white/20 text-rose-100 px-3 py-1.5 rounded-xl">한국인 3 · 원어민 2</span>
+      </div>
+    </div>
+
+    <!-- 본문 영역 -->
+    <div class="p-4 sm:p-6 space-y-6">
+
+      <!-- 필터 탭 -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2" id="filterTabs">
+          <button type="button" data-filter="all"
+            class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-[#9e545b] text-white transition cursor-pointer">
+            전체 강사진 (5)
+          </button>
+          <button type="button" data-filter="korean"
+            class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer">
+            명문대 한국인 강사 (3)
+          </button>
+          <button type="button" data-filter="native"
+            class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer">
+            원어민 강사 (2)
+          </button>
+        </div>
+        <p class="text-xs text-slate-400">카드를 클릭하면 상세 소개를 보실 수 있습니다.</p>
+      </div>
+
+      <!-- 강사진 카드 그리드 -->
+      <div id="facultyGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- 학부모님께 드리는 약속 -->
+      <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div class="w-11 h-11 rounded-xl bg-[#9e545b]/20 border border-[#9e545b]/40 flex items-center justify-center text-rose-300 shrink-0 text-xl">
+          ✦
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-sm font-bold text-white">검증된 실력과 진심 어린 지도</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            본원의 모든 강사진은 철저한 학력 검증과 정기적인 수업 연구를 통해 최상의 교육 품질을 유지하고 있습니다.
+            정확한 내신·수능 대비부터 자연스러운 원어민 영어 회화까지 균형 잡힌 교육을 제공합니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- 하단 업무 보고함 바 -->
+      <div class="pt-2 border-t border-slate-700/80">
+        <div class="w-full bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-3 flex items-center justify-between text-slate-300">
+          <span class="flex items-center gap-2 text-sm font-semibold">
+            <span class="text-amber-400">🔒</span> 업무 보고함
+          </span>
+          <span class="text-xs text-slate-500">재무경영팀 · 학부모 공개용 프로필</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 강사 상세 소개 모달 -->
+  <div id="detailModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50" onclick="closeModalOnBackdrop(event)">
+    <div class="w-full max-w-lg bg-slate-800 border border-slate-600 rounded-2xl overflow-hidden shadow-2xl">
+      <div id="modalHeader" class="px-6 py-5 flex items-center justify-between border-b border-slate-700 bg-slate-900">
+        <div class="flex items-center gap-3.5">
+          <div id="modalAvatar" class="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center text-lg font-extrabold text-white border-2 border-white/60 shadow-lg shrink-0"></div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="modalName" class="text-lg font-bold text-white"></h2>
+              <span id="modalBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border"></span>
+            </div>
+            <p id="modalRole" class="text-xs text-slate-300 mt-0.5"></p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-rose-300 mb-1.5">학력 / 출신</h4>
+          <p id="modalOrigin" class="text-sm font-semibold text-white bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-2.5"></p>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-rose-300 mb-1.5">강사 소개</h4>
+          <p id="modalBio" class="text-sm text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-rose-300 mb-2">전문 영역</h4>
+          <div id="modalTags" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+          <p class="text-[11px] font-semibold text-slate-400 mb-1">학부모님께 드리는 한마디</p>
+          <p id="modalQuote" class="text-xs sm:text-sm italic text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="closeDetailModal()"
+            class="px-5 py-2 rounded-xl text-sm font-semibold bg-[#9e545b] hover:bg-[#87454b] text-white transition cursor-pointer">
+            닫기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 강사진 5인 데이터
+    const faculty = [
+      {
+        id: 'mimi',
+        name: '이미미 선생님',
+        englishName: 'Mimi Lee',
+        type: 'korean',
+        origin: '연세대학교 (Yonsei University)',
+        shortBadge: '연세대',
+        role: '고등·중등 영어 전문 강사',
+        avatarBg: 'from-blue-600 to-indigo-700',
+        badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/40',
+        initials: 'LM',
+        photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&h=400&q=80',
+        summary: '논리적인 독해 구조 분석과 흔들리지 않는 내신 1등급 전략으로 학생들의 실력을 끌어올립니다.',
+        bio: '연세대학교 출신으로 학생 개개인의 취약 유형을 정밀하게 파악하고, 시험에 직결되는 핵심 구문과 어법을 체계적으로 지도합니다. 꼼꼼한 오답 관리와 따뜻한 소통으로 학부모님의 신뢰가 높습니다.',
+        tags: ['수능 독해', '내신 1등급', '구문 분석', '1:1 맞춤 관리'],
+        quote: '“기초가 단단해야 실전에서 흔들리지 않습니다. 학생이 스스로 이해하고 자신감을 얻을 때까지 함께하겠습니다.”'
+      },
+      {
+        id: 'jayoon',
+        name: '민자윤 선생님',
+        englishName: 'Jayoon Min',
+        type: 'korean',
+        origin: '고려대학교 (Korea University)',
+        shortBadge: '고려대',
+        role: '문법·독해 심화 전문 강사',
+        avatarBg: 'from-rose-700 to-red-800',
+        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+        initials: 'MJ',
+        photo: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&h=400&q=80',
+        summary: '복잡한 영문법을 명쾌하게 정리하고 서술형·어법 문제에서 완벽한 득점을 이끌어냅니다.',
+        bio: '고려대학교 출신으로 중·고등 학생들이 가장 어려워하는 문법과 서술형 영작을 원리 중심으로 쉽게 풀어냅니다. 수업 후 철저한 피드백을 통해 배운 내용을 완벽히 내 것으로 만들 수 있도록 지도합니다.',
+        tags: ['심화 문법', '서술형 완벽 대비', '내신 전략', '학습 습관 형성'],
+        quote: '“외우는 영어가 아니라 원리를 이해하는 영어로, 어떤 변형 문제에도 당당히 맞설 수 있는 힘을 길러줍니다.”'
+      },
+      {
+        id: 'seokyung',
+        name: '한서경 선생님',
+        englishName: 'Seokyung Han',
+        type: 'korean',
+        origin: '고려대학교 (Korea University)',
+        shortBadge: '고려대',
+        role: '실전 독해·어휘 전문 강사',
+        avatarBg: 'from-amber-700 to-rose-800',
+        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+        initials: 'HS',
+        photo: 'https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?auto=format&fit=crop&w=400&h=400&q=80',
+        summary: '빠르고 정확한 지문 해석 능력과 탄탄한 어휘력을 바탕으로 실전 시험 대응력을 극대화합니다.',
+        bio: '고려대학교 출신으로 시간 부족 없이 정확한 정답을 찾아내는 실전 독해 노하우를 전수합니다. 학생의 눈높이에 맞춘 세심한 설명과 긍정적인 에너지로 즐겁게 몰입하는 수업 분위기를 만듭니다.',
+        tags: ['실전 독해', '어휘 마스터', '모의고사 대비', '세심한 멘토링'],
+        quote: '“매일의 작은 성취가 쌓여 큰 결과를 만듭니다. 학생이 영어에 흥미를 느끼고 성장하는 과정을 함께 만들어가겠습니다.”'
+      },
+      {
+        id: 'marilyn',
+        name: 'Marilyn',
+        englishName: 'Native Instructor',
+        type: 'native',
+        origin: 'American (미국 출신 원어민)',
+        shortBadge: 'American',
+        role: '원어민 회화 · 스피킹 전문 강사',
+        avatarBg: 'from-sky-600 to-cyan-700',
+        badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
+        initials: 'ML',
+        photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&h=400&q=80',
+        summary: '자연스러운 미국식 발음과 실생활 표현을 통해 자신감 있는 영어 말하기를 지도합니다.',
+        bio: '미국 출신 원어민 강사로, 학생들이 영어에 대한 두려움 없이 자유롭게 생각과 의견을 표현할 수 있도록 편안하고 활기찬 수업을 이끌어갑니다. 정확한 발음 교정과 풍부한 어휘 확장을 돕습니다.',
+        tags: ['Natural Speaking', 'Pronunciation', 'Discussion', 'Listening'],
+        quote: '“Confidence is the key to fluency. I help every student enjoy speaking English naturally and boldly.”'
+      },
+      {
+        id: 'candace',
+        name: 'Candace',
+        englishName: 'Native Instructor',
+        type: 'native',
+        origin: 'South African (남아공 출신 원어민)',
+        shortBadge: 'South African',
+        role: '원어민 에세이 · 종합 영어 강사',
+        avatarBg: 'from-emerald-600 to-teal-700',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+        initials: 'CD',
+        photo: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=400&h=400&q=80',
+        summary: '체계적인 리딩·라이팅 활동과 깊이 있는 대화를 통해 균형 잡힌 글로벌 영어 실력을 완성합니다.',
+        bio: '남아프리카공화국 출신 원어민 강사로, 따뜻하고 세심한 피드백과 명확한 커리큘럼으로 학생들의 듣기·말하기·읽기·쓰기 능력을 고르게 향상시킵니다.',
+        tags: ['Academic Writing', 'Reading Comprehension', 'Conversation', 'Presentation'],
+        quote: '“Every student has unique potential. My goal is to guide them with patience, clarity, and encouragement.”'
+      }
+    ];
+
+    const grid = document.getElementById('facultyGrid');
+    const modal = document.getElementById('detailModal');
+    let currentFilter = 'all';
+
+    function renderGrid() {
+      const list = faculty.filter(f => currentFilter === 'all' || f.type === currentFilter);
+      grid.innerHTML = '';
+
+      list.forEach(t => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => openDetailModal(t.id);
+        card.className = 'text-left bg-slate-900/90 hover:bg-slate-900 border border-slate-700 hover:border-[#9e545b] rounded-2xl p-5 transition-all duration-200 flex flex-col gap-4 group shadow-lg cursor-pointer';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-full bg-gradient-to-br ${t.avatarBg} border-2 border-slate-600 group-hover:border-white/80 overflow-hidden flex items-center justify-center text-white font-extrabold text-base shadow-md transition shrink-0">
+                <img src="${t.photo}" alt="${t.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                <span class="hidden">${t.initials}</span>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h3 class="text-base font-bold text-white group-hover:text-rose-200 transition">${t.name}</h3>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">${t.englishName}</p>
+                <span class="inline-block mt-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${t.badgeClass}">
+                  ${t.shortBadge}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 flex-1">
+            <p class="text-xs font-semibold text-rose-300/90">${t.role}</p>
+            <p class="text-xs text-slate-300 leading-relaxed">${t.summary}</p>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800">
+            ${t.tags.slice(0, 3).map(tag => `
+              <span class="text-[11px] text-slate-300 bg-slate-800 border border-slate-700 px-2 py-0.5 rounded-md">${tag}</span>
+            `).join('')}
+          </div>
+
+          <div class="flex items-center justify-between text-xs font-semibold text-rose-300/90 group-hover:text-rose-200 pt-1">
+            <span>상세 프로필 보기</span>
+            <span class="group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // 필터 버튼 이벤트
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer';
+        });
+        btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-[#9e545b] text-white transition cursor-pointer';
+        renderGrid();
+      });
+    });
+
+    // 상세 모달 열기/닫기
+    window.openDetailModal = function(id) {
+      const t = faculty.find(item => item.id === id);
+      if (!t) return;
+
+      const avatar = document.getElementById('modalAvatar');
+      avatar.className = `w-14 h-14 rounded-full bg-gradient-to-br ${t.avatarBg} overflow-hidden flex items-center justify-center text-lg font-extrabold text-white border-2 border-white/70 shadow-lg shrink-0`;
+      avatar.innerHTML = `<img src="${t.photo}" alt="${t.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><span class="hidden">${t.initials}</span>`;
+
+      document.getElementById('modalName').textContent = t.name;
+      const badge = document.getElementById('modalBadge');
+      badge.textContent = t.shortBadge;
+      badge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${t.badgeClass}`;
+
+      document.getElementById('modalRole').textContent = t.role;
+      document.getElementById('modalOrigin').textContent = t.origin;
+      document.getElementById('modalBio').textContent = t.bio;
+      document.getElementById('modalQuote').textContent = t.quote;
+
+      const tagsEl = document.getElementById('modalTags');
+      tagsEl.innerHTML = t.tags.map(tag => `
+        <span class="text-xs font-medium text-slate-200 bg-slate-900 border border-slate-700 px-3 py-1 rounded-lg">${tag}</span>
+      `).join('');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeDetailModal = function() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.closeModalOnBackdrop = function(e) {
+      if (e.target === modal) closeDetailModal();
+    };
+
+    // 초기 렌더링
+    renderGrid();
+  </script>
+</body>
+</html>
