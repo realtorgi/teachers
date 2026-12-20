@@ -99,6 +99,7 @@
       </div>
 
       <!-- 강사진 카드 그리드 -->
+      <p id="facultySyncStatus" class="mb-3 text-[11px] text-slate-400">Firebase 연결 중...</p>
       <div id="facultyGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
       <!-- 학부모님께 드리는 약속 -->
@@ -177,8 +178,8 @@
   </div>
 
   <script>
-    // 강사진 5인 데이터
-    const faculty = [
+    // Firebase가 비어 있을 때 기존 프로필을 최초 자료로 등록합니다.
+    const initialFaculty = [
       {
         id: 'mimi',
         name: '이미미 선생님',
@@ -265,6 +266,30 @@
         quote: '“Every student has unique potential. My goal is to guide them with patience, clarity, and encouragement.”'
       }
     ];
+    let faculty = [];
+
+    async function startFacultySync() {
+      const [{ initializeApp }, { getAuth, signInAnonymously }, { getFirestore, collection, doc, setDoc, getDocs, onSnapshot }] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+      ]);
+      const app = initializeApp({ apiKey: 'AIzaSyDJDQCw0b8K99E1m03YvvaTh_d549nkYrY', authDomain: 'seattlegi.firebaseapp.com', projectId: 'seattlegi', storageBucket: 'seattlegi.firebasestorage.app', messagingSenderId: '235459471260', appId: '1:235459471260:web:68c88e054969e020330a59' }, 'sea-teachers-directory-app');
+      const auth = getAuth(app);
+      try { await signInAnonymously(auth); } catch (error) { console.warn('강사진 익명 인증:', error.code || error.message); }
+      const db = getFirestore(app);
+      const facultyCol = collection(db, 'artifacts', 'sea-portal-default', 'public', 'data', 'facultyProfiles');
+      const initialSnapshot = await getDocs(facultyCol);
+      if (initialSnapshot.empty) await Promise.all(initialFaculty.map(item => setDoc(doc(facultyCol, item.id), item)));
+      onSnapshot(facultyCol, snapshot => {
+        faculty = snapshot.docs.map(item => ({ ...item.data(), id: item.id }));
+        renderGrid();
+      }, error => {
+        console.error('강사진 실시간 동기화 오류:', error);
+        document.getElementById('facultySyncStatus').textContent = '클라우드 동기화 오류';
+      });
+      document.getElementById('facultySyncStatus').textContent = 'Firebase 실시간 동기화 중';
+    }
 
     const grid = document.getElementById('facultyGrid');
     const modal = document.getElementById('detailModal');
@@ -370,6 +395,10 @@
 
     // 초기 렌더링
     renderGrid();
+    startFacultySync().catch(error => {
+      console.error('강사진 Firebase 연결 오류:', error);
+      document.getElementById('facultySyncStatus').textContent = 'Firebase 연결 실패';
+    });
   </script>
 </body>
 </html>
