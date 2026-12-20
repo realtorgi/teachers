@@ -268,15 +268,47 @@
     ];
     let faculty = [];
 
+    async function requireOwnerSignIn(auth, { GoogleAuthProvider, signInWithPopup, signOut }) {
+      await auth.authStateReady();
+      let user = auth.currentUser;
+      if (!user) {
+        user = await new Promise((resolve, reject) => {
+          const panel = document.createElement('div');
+          panel.className = 'fixed inset-0 z-[100] grid place-items-center bg-black/70 p-4';
+          panel.innerHTML = '<div class="w-full max-w-sm rounded-2xl border border-slate-600 bg-slate-900 p-6 text-center text-white"><h2 class="mb-2 text-xl font-bold">원장 계정 로그인</h2><p class="mb-5 text-sm text-slate-300">realtorgi@gmail.com 계정으로 로그인하면 저장된 자료가 다른 기기와 동기화됩니다.</p><button type="button" class="rounded-lg bg-blue-600 px-5 py-3 font-semibold hover:bg-blue-500">Google로 로그인</button><p class="mt-3 min-h-5 text-sm text-red-300" aria-live="polite"></p></div>';
+          const button = panel.querySelector('button');
+          const message = panel.querySelector('[aria-live]');
+          button.addEventListener('click', async () => {
+            button.disabled = true;
+            message.textContent = '로그인 중...';
+            try {
+              const result = await signInWithPopup(auth, new GoogleAuthProvider());
+              panel.remove();
+              resolve(result.user);
+            } catch (error) {
+              button.disabled = false;
+              message.textContent = error.code === 'auth/popup-closed-by-user' ? '로그인 창이 닫혔습니다. 다시 시도해 주세요.' : '로그인하지 못했습니다. 다시 시도해 주세요.';
+              reject(error);
+            }
+          });
+          document.body.append(panel);
+        });
+      }
+      if (user.email !== 'realtorgi@gmail.com' || !user.emailVerified) {
+        await signOut(auth);
+        throw new Error('realtorgi@gmail.com 계정만 사용할 수 있습니다.');
+      }
+      return user;
+    }
     async function startFacultySync() {
-      const [{ initializeApp }, { getAuth, signInAnonymously }, { getFirestore, collection, doc, setDoc, getDocs, onSnapshot }] = await Promise.all([
+      const [{ initializeApp }, { getAuth, GoogleAuthProvider, signInWithPopup, signOut }, { getFirestore, collection, doc, setDoc, getDocs, onSnapshot }] = await Promise.all([
         import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
         import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
         import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
       ]);
-      const app = initializeApp({ apiKey: 'AIzaSyDJDQCw0b8K99E1m03YvvaTh_d549nkYrY', authDomain: 'seattlegi.firebaseapp.com', projectId: 'seattlegi', storageBucket: 'seattlegi.firebasestorage.app', messagingSenderId: '235459471260', appId: '1:235459471260:web:68c88e054969e020330a59' }, 'sea-teachers-directory-app');
+      const app = initializeApp({ apiKey: 'AIzaSyD2QMiWw16jM56JUSi07b1d_eKoJzXOsvI', authDomain: 'sea-portal-private-sync.firebaseapp.com', projectId: 'sea-portal-private-sync', storageBucket: 'sea-portal-private-sync.firebasestorage.app', messagingSenderId: '17098027452', appId: '1:17098027452:web:85ea71b03b8203b5ef3bb9' }, 'sea-teachers-directory-app');
       const auth = getAuth(app);
-      try { await signInAnonymously(auth); } catch (error) { console.warn('강사진 익명 인증:', error.code || error.message); }
+      await requireOwnerSignIn(auth, { GoogleAuthProvider, signInWithPopup, signOut });
       const db = getFirestore(app);
       const facultyCol = collection(db, 'artifacts', 'sea-portal-default', 'public', 'data', 'facultyProfiles');
       const initialSnapshot = await getDocs(facultyCol);
