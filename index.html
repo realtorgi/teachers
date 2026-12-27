@@ -268,6 +268,48 @@
     ];
     let faculty = [];
 
+    // ===== seattlegi 읽기 전용 미러 (레오/포털이 읽는 사본) =====
+    // 선생님 프로필(원본: sea-portal-private-sync)을 seattlegi의
+    // artifacts/sea-portal-default/public/data/mirror/teachers 문서에 복사합니다. 미러 실패는 원본 기능을 막지 않습니다.
+    const MIRROR_DOC_ID = 'teachers';
+    const MIRROR_CONFIG = { apiKey: 'AIzaSyDJDQCw0b8K99E1m03YvvaTh_d549nkYrY', authDomain: 'seattlegi.firebaseapp.com', projectId: 'seattlegi', storageBucket: 'seattlegi.firebasestorage.app', messagingSenderId: '235459471260', appId: '1:235459471260:web:68c88e054969e020330a59' };
+    let mirrorConnPromise = null;
+    let mirrorQueue = Promise.resolve();
+    function getMirrorConn() {
+      if (mirrorConnPromise) return mirrorConnPromise;
+      mirrorConnPromise = (async () => {
+        const [{ initializeApp, getApps }, { getAuth, signInAnonymously }, fs] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+        const appName = 'sea-mirror-seattlegi';
+        const mirrorApp = getApps().find(a => a.name === appName) || initializeApp(MIRROR_CONFIG, appName);
+        const mirrorAuth = getAuth(mirrorApp);
+        await mirrorAuth.authStateReady();
+        if (!mirrorAuth.currentUser) await signInAnonymously(mirrorAuth);
+        let mdb;
+        try { mdb = fs.initializeFirestore(mirrorApp, { experimentalForceLongPolling: true, useFetchStreams: false }); }
+        catch (e) { mdb = fs.getFirestore(mirrorApp); }
+        return { fs, mdb };
+      })().catch(err => { console.warn('seattlegi 미러 연결 실패 (원본 기능에는 영향 없음):', err); mirrorConnPromise = null; return null; });
+      return mirrorConnPromise;
+    }
+    function mirrorSyncAll(items) {
+      const snapshot = JSON.parse(JSON.stringify(items || []));
+      mirrorQueue = mirrorQueue.then(async () => {
+        try {
+          const conn = await getMirrorConn();
+          if (!conn) return;
+          const ref = conn.fs.doc(conn.mdb, 'artifacts', 'sea-portal-default', 'public', 'data', 'mirror', MIRROR_DOC_ID);
+          await conn.fs.setDoc(ref, { app: MIRROR_DOC_ID, updatedAt: new Date().toISOString(), count: snapshot.length, items: snapshot });
+        } catch (err) {
+          console.warn('seattlegi 미러 쓰기 실패 (원본 기능에는 영향 없음):', err);
+        }
+      });
+      return mirrorQueue;
+    }
+
     async function requireOwnerSignIn(auth, { GoogleAuthProvider, signInWithPopup, signOut }) {
       await auth.authStateReady();
       let user = auth.currentUser;
@@ -313,9 +355,16 @@
       const facultyCol = collection(db, 'artifacts', 'sea-portal-default', 'public', 'data', 'facultyProfiles');
       const initialSnapshot = await getDocs(facultyCol);
       if (initialSnapshot.empty) await Promise.all(initialFaculty.map(item => setDoc(doc(facultyCol, item.id), item)));
+      try {
+        const initialList = initialSnapshot.empty
+          ? (await getDocs(facultyCol)).docs.map(item => ({ ...item.data(), id: item.id }))
+          : initialSnapshot.docs.map(item => ({ ...item.data(), id: item.id }));
+        mirrorSyncAll(initialList); // 로그인 직후 초기 전체 미러
+      } catch (mirrorErr) { console.warn('초기 미러 실패(무시):', mirrorErr); }
       onSnapshot(facultyCol, snapshot => {
         faculty = snapshot.docs.map(item => ({ ...item.data(), id: item.id }));
         renderGrid();
+        mirrorSyncAll(faculty);
       }, error => {
         console.error('강사진 실시간 동기화 오류:', error);
         document.getElementById('facultySyncStatus').textContent = '클라우드 동기화 오류';
